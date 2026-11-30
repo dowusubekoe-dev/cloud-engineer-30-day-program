@@ -190,11 +190,13 @@ screenshots.md records what each one shows.
 
 **Target architecture:** the design and diagram are filed in the
 smartlead-on-azure repo (`docs/architecture.mmd`; the design
-document is `docs/architecture.md`). Reconcile before building:
-the architecture puts the VNet at 10.0.0.0/16 with four /24
-subnets (ingress, app, data, endpoints), while the sketch below
-uses 10.30.0.0/16 with a /23 infra subnet and a /24 endpoints
-subnet. Settle the CIDR and the Container Apps subnet size first.
+document is `docs/architecture.md`). CIDR decision SETTLED
+2026-11-29: build the sketch below, VNet 10.30.0.0/16 with the
+/23 delegated infra subnet and the /24 endpoints subnet. The
+10.0.0.0/16 four-/24 design in the filed architecture was
+superseded (its /24 app subnet cannot host a Container Apps
+environment, which needs a dedicated /23 or larger); the repo
+diagram was updated to match at Day 9 close-out (2026-11-30).
 
 `network.tf` (core resources; extend with NSG rules per tier):
 
@@ -212,7 +214,10 @@ resource "azurerm_subnet" "infra" {  # Container Apps environment subnet (delega
   address_prefixes     = ["10.30.0.0/23"]
   delegation {
     name = "aca"
-    service_delegation { name = "Microsoft.App/environments" actions = ["Microsoft.Network/virtualNetworks/subnets/join/action"] }
+    service_delegation {
+      name    = "Microsoft.App/environments"
+      actions = ["Microsoft.Network/virtualNetworks/subnets/join/action"]
+    }
   }
 }
 resource "azurerm_subnet" "endpoints" {
@@ -234,7 +239,7 @@ three-tier diagram).
 database?" (DNS resolves to a private IP; traffic never leaves the
 VNet; public access can be disabled outright.)
 
-**Status:** Not started.
+**Status:** Applied and verified 2026-11-30: rg-smartlead imported into Terraform; VNet, subnets, NSGs, and the PostgreSQL Private DNS zone live; post-apply plan empty (terraform/plan-day9.log in smartlead-on-azure). Still open: the internal vs external Container Apps environment decision (Day 10) and the drill recording.
 
 ---
 
