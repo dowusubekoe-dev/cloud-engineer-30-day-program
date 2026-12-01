@@ -239,7 +239,7 @@ three-tier diagram).
 database?" (DNS resolves to a private IP; traffic never leaves the
 VNet; public access can be disabled outright.)
 
-**Status:** Applied and verified 2026-11-30: rg-smartlead imported into Terraform; VNet, subnets, NSGs, and the PostgreSQL Private DNS zone live; post-apply plan empty (terraform/plan-day9.log in smartlead-on-azure). Still open: the internal vs external Container Apps environment decision (Day 10) and the drill recording.
+**Status:** Applied and verified 2026-11-30: rg-smartlead imported into Terraform; VNet, subnets, NSGs, and the PostgreSQL Private DNS zone live; post-apply plan empty (terraform/plan-day9.log in smartlead-on-azure). Still open: the drill recording. The internal vs external Container Apps environment decision was made 2026-11-30: external (Day 10 builds on it).
 
 ---
 
@@ -247,29 +247,101 @@ VNet; public access can be disabled outright.)
 
 **Goal:** my FastAPI app running on the platform the target roles name.
 
-SmartLead already runs in Docker locally. Confirm the image builds,
-then:
+The app code and the deployment live in separate repos, and the
+image work happens in the app repo first. SmartLead's code is in
+`03-crewsite-digital-business-agency/_projects/_crewsite-smartlead`
+(`app/main.py`, `requirements.txt` at its root); smartlead-on-azure
+holds only the Terraform and the proof, and references the finished
+image by name. Correction to the original guide: SmartLead did NOT
+already run in Docker — the project had no Dockerfile at all. Step
+zero, in `_crewsite-smartlead`, is adding two files.
+
+`Dockerfile`:
+
+```dockerfile
+FROM python:3.12-slim
+
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+
+WORKDIR /app
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY . .
+
+EXPOSE 8000
+
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+```
+
+`.dockerignore`:
+
+```
+.git
+.env
+.env.*
+__pycache__
+*.pyc
+.venv
+.pytest_cache
+test_smartlead.db
+frontend/node_modules
+```
+
+Notes on the choices: `.env` never enters the image (Day 11's rule,
+applied from the first build). `smartlead.db` is deliberately NOT
+ignored: the app creates no tables at startup, so the image carries
+the file — seed/test data only — until Day 12 moves the data layer
+to PostgreSQL and the file leaves the image. The image runs as root
+for now; non-root hardening rides with Day 11.
+
+With those two files in place, create the registry, then build the
+image in Azure from the app repo folder (the `.` is the build
+context — the original guide's `./app-src` was a placeholder for
+this folder):
 
 ```bash
 az acr create -n acrdereksmartlead -g rg-smartlead --sku Basic --admin-enabled false
-az acr build --registry acrdereksmartlead --image smartlead:latest ./app-src   # or docker build + push
+cd ~/my-workspace/03-crewsite-digital-business-agency/_projects/_crewsite-smartlead
+az acr build --registry acrdereksmartlead --image smartlead:latest .
 ```
 
-`app.tf` (essentials):
+`app.tf` (essentials, as deployed 2026-12-01):
 
 ```hcl
+# app.tf — create this file in cloud-engineer-30, at
+# week2/smartlead-on-azure/terraform/, beside backend.tf and
+# network.tf. NOT in _crewsite-smartlead: that repo holds the app
+# code and the Dockerfile only. All Terraform lives here.
 resource "azurerm_container_app_environment" "main" {
-  name                       = "cae-smartlead"
-  location                   = azurerm_resource_group.main.location
-  resource_group_name        = azurerm_resource_group.main.name
-  infrastructure_subnet_id   = azurerm_subnet.infra.id
+  name                     = "cae-smartlead"
+  location                 = azurerm_resource_group.main.location
+  resource_group_name      = azurerm_resource_group.main.name
+  infrastructure_subnet_id = azurerm_subnet.infra.id
+
+  # Azure assigns the environment an infrastructure resource
+  # group at creation; the provider treats that API-set value as
+  # ForceNew drift, so every plan wants to replace the
+  # environment (and the app by cascade). Ignore it.
+  lifecycle {
+    ignore_changes = [infrastructure_resource_group_name]
+  }
 }
 resource "azurerm_container_app" "smartlead" {
   name                         = "ca-smartlead"
   container_app_environment_id = azurerm_container_app_environment.main.id
   resource_group_name          = azurerm_resource_group.main.name
   revision_mode                = "Single"
-  identity { type = "SystemAssigned" }   # used on Day 11
+  workload_profile_name        = "Consumption"
+  identity {
+    type         = "UserAssigned"
+    identity_ids = [azurerm_user_assigned_identity.smartlead.id]
+  }
+  registry {
+    server   = "acrdereksmartlead.azurecr.io"
+    identity = azurerm_user_assigned_identity.smartlead.id
+  }
   template {
     min_replicas = 1
     max_replicas = 3                       # revisited on Day 13 after load data
@@ -283,19 +355,48 @@ resource "azurerm_container_app" "smartlead" {
   ingress {
     external_enabled = true
     target_port      = 8000
-    traffic_weight { percentage = 100 latest_revision = true }
+    traffic_weight {
+      percentage      = 100
+      latest_revision = true
+    }
   }
+}
+data "azurerm_container_registry" "main" {
+  name                = "acrdereksmartlead"
+  resource_group_name = "rg-smartlead"
+}
+resource "azurerm_role_assignment" "acr_pull" {
+  scope                = data.azurerm_container_registry.main.id
+  role_definition_name = "AcrPull"
+  principal_id         = azurerm_user_assigned_identity.smartlead.principal_id
+}
+resource "azurerm_user_assigned_identity" "smartlead" {
+  name                = "id-smartlead"
+  location            = azurerm_resource_group.main.location
+  resource_group_name = azurerm_resource_group.main.name
 }
 ```
 
-Grant the app's identity `AcrPull` on the registry, `terraform apply`,
-and hit the app URL.
+The identity is user-assigned and created BEFORE the app, on
+purpose. The first apply used a system-assigned identity and
+failed the image pull with UNAUTHORIZED: no `registry` block
+told the platform which identity to pull with, and a
+system-assigned identity cannot hold `AcrPull` before the app
+exists, while Azure checks the pull during creation. The
+working order is identity, then the `AcrPull` grant to it, then
+the app naming that identity in both `identity` and `registry`.
+Day 11's Key Vault grant reuses this same identity.
 
-**Known items to settle on the day:** the ACR name `acrdereksmartlead`
-is globally unique in Azure; check availability before the create.
-Microsoft.App registration is handled on Day 8. A Log Analytics
-workspace (Microsoft.OperationalInsights) may be needed by the
-environment; register the provider if apply asks for it.
+**Status:** Applied and verified 2026-12-01: registry live with
+`smartlead:latest` (Basic, admin disabled); environment
+`cae-smartlead` external on snet-infra; app `ca-smartlead`
+provisioning Succeeded, revision `ca-smartlead--72w3tb3`
+Running and Healthy, 1 replica; URL
+ca-smartlead.gentlesky-1de2e824.eastus2.azurecontainerapps.io
+(/docs, /openapi.json, /health all HTTP 200); post-apply plan
+empty (terraform/plan-day10.log and
+terraform/day10-containerapp-show.json in smartlead-on-azure).
+Still open: the drill recording.
 
 **Prove it:** running revision URL + `az containerapp show` output
 saved in the repo.
@@ -432,7 +533,7 @@ jobs:
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
       - name: Build and push
         run: |
-          az acr build --registry acrdereksmartlead --image smartlead:${{ github.sha }} ./app-src
+          az acr build --registry acrdereksmartlead --image smartlead:${{ github.sha }} .
       - name: Deploy new revision
         uses: azure/container-apps-deploy-action@v1
         with:
