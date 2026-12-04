@@ -403,8 +403,6 @@ saved in the repo.
 **Drill:** "Container Apps, AKS, or ECS: how do you choose?" Answer
 from this deployment.
 
-**Status:** Not started.
-
 ---
 
 ## Day 11 — Identity and secrets, the Azure way
@@ -455,7 +453,19 @@ the identity can and cannot read, the grep evidence.
 **Drill:** "How do you keep secrets out of code in Azure?" Now a
 story, not a definition.
 
-**Status:** Not started.
+**Status:** Applied and verified 2026-12-03: Key Vault
+`kv-derek-smartlead` live (Standard, RBAC on, purge protection off
+as a lab choice); the app identity holds Key Vault Secrets User,
+the operator account Secrets Officer; the webhook secret moved
+into the vault and the app rewired to a secret reference, /health
+200 on the new revision; Azure Policy `deny-public-ip-on-nic`
+(built-in "Network interfaces should not have public IPs")
+assigned on rg-smartlead with Deny effect, evaluating with zero
+compliance rows because the group holds no network interfaces.
+The known-gap placeholders above were settled on the day with the
+real policy definition ID. Build and evidence in the
+smartlead-on-azure repo (terraform/keyvault.tf). Still open: the
+drill recording.
 
 ---
 
