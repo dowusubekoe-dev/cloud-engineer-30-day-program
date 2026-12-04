@@ -9,7 +9,7 @@ A 30-day, build-first program to revisit and prove senior-level cloud engineerin
 1. **Build** the day's piece of the architecture from the guide's exact commands.
 2. **Verify** the resulting state live (resources, settings, health), never just the command output.
 3. **Prove it**: notes, policies, scripts, and AWS Console screenshots filed in the day's folder.
-4. **Drill**: a word-for-word spoken script for the interview question the day answers.
+4. **Drill**: a word-for-word spoken script for the interview question the day answers. The drill scripts are personal and are kept privately; they are not published in this repo.
 
 ## Week 1: one AWS reference architecture, built day by day
 
@@ -57,7 +57,7 @@ Terraform on Azure from refresh to a deployed application: the SmartLead app car
 ## Repository layout
 
 - [guide/program-guide.md](guide/program-guide.md): the complete execution guide, Days 1-30, with screenshot galleries for the completed days. Amendments (the chaos-gaps and serverless plan updates) sit beside it in `guide/`.
-- `week1/` (Days 1-7, AWS): one folder per day, `day-01-iam` through `day-07-checkpoint`, each holding that day's scripts, notes, drill script, and `screenshots/` evidence. [week1/README.md](week1/README.md) is the Week 1 index.
+- `week1/` (Days 1-7, AWS): one folder per day, `day-01-iam` through `day-07-checkpoint`, each holding that day's scripts, notes, and `screenshots/` evidence. [week1/README.md](week1/README.md) is the Week 1 index.
 - `week2/` (Days 8-14, Azure): the [Week 2 guide](week2/README.md) tells the story day by day; the build itself lives in the separate smartlead-on-azure repo, linked from that guide.
 - `week3/`, `week4/`: scaffolding for the coming weeks.
 - `setup/`: account guardrails, including the $10 monthly budget definition.

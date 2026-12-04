@@ -325,7 +325,7 @@ Pending: RDS is created and torn down in a single session to protect the $10 bud
 
 **Goal:** detection turned on, one deliberate violation, one remediation, evidence both ways.
 
-**Patched 2026-11-16.** The original section could not run as written: it used a `<config-role-arn>` placeholder with no step that creates the Config recorder role, referenced a `s3-encryption-rule.json` file it never provided, never enabled Security Hub, and used a different deliberate violation (an unencrypted bucket) than the prepared lab. The working package lives in `week1/day-05-security/`: `day5-security.sh`, `notes.md`, `finding-note.md`, `drill-script-security.md`, `command-log.md`, `screenshots.md`.
+**Patched 2026-11-16.** The original section could not run as written: it used a `<config-role-arn>` placeholder with no step that creates the Config recorder role, referenced a `s3-encryption-rule.json` file it never provided, never enabled Security Hub, and used a different deliberate violation (an unencrypted bucket) than the prepared lab. The working package lives in `week1/day-05-security/`: `day5-security.sh`, `notes.md`, `finding-note.md`, `command-log.md`, `screenshots.md`.
 
 ```bash
 cd week1/security
@@ -335,7 +335,7 @@ cd week1/security
 The script enables GuardDuty, AWS Config (recorder plus five managed rules, including restricted-common-ports), Inspector, and Security Hub. It then creates the deliberate misconfiguration: security group `w1-bad-sg` in the Day 2 VPC allowing port 22 from 0.0.0.0/0, plus a throwaway S3 bucket. It stops before remediation so you capture the "before" evidence first: the NON-COMPLIANT Config evaluation for w1-bad-sg, and the CloudTrail Event history entry for its creation (Event history is always on for 90 days, so this step needs no trail; the empty trails list in the management account does not block Day 5). Remediation and the "after" evidence are walked through in `notes.md` and the drill script. Generating sample findings in Security Hub is the one console-only step. Teardown commands are at the end of the script; the deliberate resources are deleted the same day.
 
 **Prove it:** before/after evidence in `week1/day-05-security/` (finding-note.md completed, screenshots per screenshots.md).
-**Drill:** `drill-script-security.md` word for word, plus tell your Veolia threat-detection story as a STAR answer (GuardDuty, Config, Inspector at 500+ user scale).
+**Drill:** your Day 5 drill script (kept locally, not in this repo), word for word, plus tell your Veolia threat-detection story as a STAR answer (GuardDuty, Config, Inspector at 500+ user scale).
 
 ## Day 6 — Terraform rebuild
 

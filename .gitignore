@@ -102,3 +102,7 @@ archive/week1-portrait-backup-2026-11-26/
 # Lives at github.com/dowusubekoe-dev/smartlead-on-azure. The Week 2
 # README in this repo tells the story and links to it.
 week2/smartlead-on-azure/
+
+# --- Drill scripts (personal, kept local only, never published) ----------
+**/drill-script-*.md
+**/drill.md

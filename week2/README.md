@@ -154,7 +154,7 @@ terraform init && terraform plan   # empty plan is the day's bar
 
 **Close-out:** screenshots per `screenshots.md` (staged in
 `week2/smartlead-on-azure/`), fill in `notes.md`, record the drill
-(`drill-script-day8.md`, staged alongside), git init and commit
+(the drill script, kept locally), git init and commit
 backend.tf + notes in the smartlead-on-azure repo.
 
 **Learn:** Microsoft Learn AZ-104 refresh (VNets, private endpoints)
