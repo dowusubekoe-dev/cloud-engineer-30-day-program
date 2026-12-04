@@ -1,6 +1,6 @@
 # Day 2 Command Log
 
-All commands run with `--profile lab` (account 428101261622, us-east-1) from `week1/network/`.
+All commands run with `--profile lab` (account 428101261622, us-east-1) from `week1/day-02-network/`.
 Part 1 run 2026-11-15; part 2 scripted 2026-11-15, run pending.
 
 ## Part 1: VPC, subnets, IGW, flow logs (ran clean after the Day 2 README patch)

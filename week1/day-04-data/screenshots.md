@@ -1,6 +1,6 @@
 # Day 4 Screenshots: RDS and Data
 
-Save PNGs in `week1/data/screenshots/` with the filenames below. Every shot must show the resource name or ID and its status; that is what makes it proof rather than decoration.
+Save PNGs in `week1/day-04-data/screenshots/` with the filenames below. Every shot must show the resource name or ID and its status; that is what makes it proof rather than decoration.
 
 **Timing matters today:** shots 5 and 7 must be captured during the run, before you delete anything. The rest can be taken any time before teardown.
 

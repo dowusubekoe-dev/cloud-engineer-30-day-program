@@ -1,6 +1,6 @@
 # Day 3 Screenshots: Compute and Storage
 
-Save PNGs in `week1/compute/screenshots/` with the filenames below. Every shot must show the resource name or ID and its status; that is what makes it proof rather than decoration.
+Save PNGs in `week1/day-03-compute/screenshots/` with the filenames below. Every shot must show the resource name or ID and its status; that is what makes it proof rather than decoration.
 
 Standing pattern for every day (applies Days 1-30): (1) the resource exists, list or detail page with name/ID/status; (2) the day's key configuration close-up; (3) the security setting proof; (4) the test result; (5) the cost or budget view when the day creates billable resources.
 

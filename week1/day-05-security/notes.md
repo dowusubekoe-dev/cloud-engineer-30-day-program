@@ -118,7 +118,7 @@ session.
       sg-02873315ed049e15b, port 22 from 0.0.0.0/0, plus throwaway
       bucket derek-lab-bad-public-428101261622
 - [ ] "Before" screenshot: non-compliant Config evaluation saved in
-      week1/security/
+      week1/day-05-security/
 - [x] CloudTrail traced: CreateSecurityGroup event at
       2026-11-19 05:25:33 ET, principal derek-admin, source IP
       65.34.64.90 (event ID 3fd67e91-0359-4b19-9362-747305b0375a;
@@ -132,7 +132,7 @@ session.
       confirmed at the Step 7 re-check on 2026-11-23: the deleted
       group no longer appears in the rule's NON_COMPLIANT
       results; only ad-groceries-backend-sg and ctf_sg remain.
-- [ ] "After" screenshot: compliant result saved in week1/security/
+- [ ] "After" screenshot: compliant result saved in week1/day-05-security/
 - [x] Throwaway bucket deleted 2026-11-23, verified by CLI at
       about 14:35 ET (HeadBucket returns 404)
 - [x] Access Analyzer re-checked 2026-11-23: the account's only

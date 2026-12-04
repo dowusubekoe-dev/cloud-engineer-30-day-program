@@ -16,7 +16,7 @@
 
 - The guide referenced `ec2-trust.json`, `lt-data.json`, and `tt.json` without ever giving their contents (same gap as Day 1's budget files). All three now exist in this folder.
 - The guide's ASG command contains placeholders (`<app-subnet-1>`, `<tg-arn>`) and no commands at all for the target group, ALB, or listener. `day3-alb-asg.sh` in this folder fills that gap with the real subnet IDs.
-- **Dependency:** Day 3's ALB/ASG step needs Day 2's security groups, so `week1/network/day2-part2.sh` must run first.
+- **Dependency:** Day 3's ALB/ASG step needs Day 2's security groups, so `week1/day-02-network/day2-part2.sh` must run first.
 - **Lab simplification, stated honestly:** Day 2's security group design is 443-based, which is the production pattern. This lab has no domain or TLS certificate, so the ALB listens on HTTP 80 and matching port-80 rules were added next to the 443 rules. In production: an ACM certificate, a 443 listener, and an 80-to-443 redirect, and the port-80 rules come off.
 - Session Manager works because of the role, not because of any open port: there is no SSH rule (no port 22) on the app instances at all. That is deliberate. If you can administer a box without exposing a port, do that.
 

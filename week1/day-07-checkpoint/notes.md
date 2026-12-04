@@ -117,4 +117,4 @@ EIP, then the VPC shell.
 - Screenshots: none captured for Day 7 (same tooling limit as Days 5-6:
   the browser can photograph console pages but cannot save PNG files).
   The evidence for the day is this notes file, ha-test.log, and the
-  plan/apply/destroy outputs in week1/terraform/.
+  plan/apply/destroy outputs in week1/day-06-terraform/.
