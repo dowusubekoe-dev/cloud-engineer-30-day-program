@@ -13,17 +13,17 @@ A 30-day, build-first program to revisit and prove senior-level cloud engineerin
 
 ## Week 1: one AWS reference architecture, built day by day
 
-A three-tier VPC (10.20.0.0/16) across two availability zones, built to production patterns on a $10/month budget guard: IAM least privilege, private app and data tiers, an ALB fronting an Auto Scaling group, and RDS Multi-AZ with failover and restore tests (Day 4, run pending).
+A three-tier VPC (10.20.0.0/16) across two availability zones, built to production patterns on a $10/month budget guard: IAM least privilege, private app and data tiers, an ALB fronting an Auto Scaling group, and RDS Multi-AZ with failover and restore tests.
 
 | Day | Build | Status |
 |---|---|---|
 | 1 | IAM deep refresh: hand-written policies, permission boundary and SCP templates, budget alert | Complete, evidence in [week1/iam](week1/iam) |
 | 2 | VPC networking: 6 subnets, per-tier routing, NAT, chained security groups, S3 endpoint, flow logs | Complete, evidence in [week1/network](week1/network) |
 | 3 | Compute and storage: launch template, ALB + ASG, IAM roles with no stored keys, private versioned S3 | Complete, evidence in [week1/compute](week1/compute) |
-| 4 | RDS and data: Multi-AZ PostgreSQL, read replica, failover and snapshot-restore tests, restore runbook | Scripts and runbook ready in [week1/data](week1/data), run pending |
-| 5 | Security and compliance: GuardDuty, Config, Security Hub, a deliberate misconfiguration caught and fixed | Upcoming |
-| 6 | Terraform rebuild of the week's architecture, with a drift drill | Upcoming |
-| 7 | HA, cost review, and the Week 1 architecture defence | Upcoming |
+| 4 | RDS and data: Multi-AZ PostgreSQL, read replica, failover and snapshot-restore tests, restore runbook | Complete, evidence in [week1/data](week1/data) |
+| 5 | Security and compliance: GuardDuty, Config, Security Hub, a deliberate misconfiguration caught and fixed | Complete, evidence in [week1/security](week1/security) |
+| 6 | Terraform rebuild of the week's architecture, with a drift drill | Complete, evidence in [week1/terraform](week1/terraform) |
+| 7 | HA, cost review, and the Week 1 architecture defence | Complete, recorded in the [Week 1 guide](week1/README.md) |
 
 ![lab-vpc detail](week1/network/screenshots/01-vpc-detail.png)
 *The Week 1 VPC: lab-vpc, 10.20.0.0/16, six subnets across two AZs.*
@@ -34,9 +34,22 @@ A three-tier VPC (10.20.0.0/16) across two availability zones, built to producti
 ![Target health](week1/compute/screenshots/05-target-health.png)
 *Both app targets healthy behind the ALB, one per AZ.*
 
+
+## Week 2: Azure and IaC, building toward a real app
+
+Terraform on Azure from refresh to a deployed application: the SmartLead app carried from a landing zone and network through Container Apps to managed identity, Key Vault secrets, and Azure Policy. Detail and evidence in the [Week 2 guide](week2/README.md); the build itself lives in the smartlead-on-azure repo.
+
+| Day | Build | Status |
+|---|---|---|
+| 8 | Azure refresh + Terraform on Azure | Complete (2026-11-27), detail in the [Week 2 guide](week2/README.md) |
+| 9 | Network first: VNet, subnets, NSGs, Private DNS | Complete (2026-11-30), detail in the [Week 2 guide](week2/README.md) |
+| 10 | SmartLead onto Container Apps | Complete (2026-12-01), detail in the [Week 2 guide](week2/README.md) |
+| 11 | Identity and secrets, the Azure way: managed identity, Key Vault, Azure Policy | Complete (2026-12-03), detail in the [Week 2 guide](week2/README.md) |
+| 12 | A real data layer: PostgreSQL + Redis | Next |
+
 ## The rest of the program
 
-- **Week 2** (Days 8-14): Azure and IaC. Entra ID, VNets, managed identity, Terraform modules and remote state, and deploying a real app (Crewsite SmartLead) to Azure Container Apps.
+- **Week 2** (Days 8-14): Azure and IaC, in progress (table above).
 - **Week 3** (Days 15-21): Kubernetes, containers, and CI/CD on a 3-node kubeadm lab, including break-and-fix troubleshooting.
 - **Week 4** (Days 22-28): the senior layer. Observability and SLOs, a timed incident simulation, system design, and support runbooks.
 - **Days 29-30**: capstone and mock interviews.
