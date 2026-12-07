@@ -153,3 +153,185 @@ Analytics to cae-smartlead through Terraform. The diagnostic-settings
 route is the surviving alternative and stays a follow-on.
 
 **Status.** Resolved (avoided).
+
+## Issue 8: The migration job drifted on workload_profile_name
+
+**Symptom.** A Terraform plan with the correct password supplied still
+showed one change: azurerm_container_app_job.migrate,
+workload_profile_name "Consumption" -> null (Plan: 0 to add, 1 to
+change, 0 to destroy).
+
+**Detection.** Monitoring: the smartlead-watch drift check's first
+ever run (2026-12-07), which drafted the issue automatically. This is
+the first Day 12 issue found by tooling instead of by a human looking.
+
+**Troubleshooting.** Read the plan diff directly: the only changed
+attribute on the only changed resource was workload_profile_name.
+
+**Root cause.** The azurerm provider records workload_profile_name as
+"Consumption" in state at creation, but the Azure API reads the job
+back with the attribute null on a Consumption-only environment, so
+every plan proposes removing it. Same provider quirk class as the
+Day 10 environment fix.
+
+**Resolution.** Added a lifecycle ignore_changes block for
+workload_profile_name to jobs.tf (script: day12-jobs-drift-fix.py),
+with the reason in a comment. The next plan showed only the intended
+container app change.
+
+**Prevention.** The daily drift check stays on (smartlead-watch
+--drift), so the next silent drift is drafted the morning it appears
+instead of surfacing by accident.
+
+**Status.** Resolved.
+STAR: yes
+
+## Issue 9: The local venv was missing the redis package
+
+**Symptom.** pytest stopped at collection: ModuleNotFoundError: No
+module named 'redis', raised from app/cache.py's import.
+
+**Detection.** Test failure: the Step 5 test run, before anything was
+deployed.
+
+**Troubleshooting.** Checked requirements.txt: redis==5.2.1 was
+listed (added 2026-12-03/04 for the image build). Checked the venv:
+the package was not installed in it.
+
+**Root cause.** The venv does not re-sync itself when requirements.txt
+changes. The Docker image was unaffected because it installs from
+requirements.txt at build time, proven the same afternoon when the
+diagnostic probe imported redis successfully inside the live image.
+
+**Resolution.** .venv/bin/python -m pip install redis==5.2.1, then
+the suite passed: 13 passed.
+
+**Prevention.** After any requirements.txt change, re-install into the
+venv in the same session (python -m pip install -r requirements.txt).
+
+**Status.** Resolved.
+
+## Issue 10: The venv's pip script points at the project's old folder
+
+**Symptom.** .venv/bin/pip install failed with "cannot execute:
+required file not found" even though the file exists.
+
+**Detection.** Terminal error during Step 5, reported by Derek.
+
+**Troubleshooting.** Read the first line of .venv/bin/pip: its
+shebang names the interpreter at
+/home/dev-dowusubekoe/my-workspace/03-crewsite-digital-agency/...,
+the project's folder name before it was renamed to
+03-crewsite-digital-business-agency. The venv's python symlink is
+relative, which is why python -m pytest had worked all along.
+
+**Root cause.** venv entry-point scripts hard-code the absolute
+interpreter path at creation time. Renaming the project folder
+orphaned every one of those scripts.
+
+**Resolution.** Call pip as a module instead: .venv/bin/python -m
+pip, which bypasses the stale shebang.
+
+**Prevention.** Recreate a project's venv after renaming or moving
+its folder. That recreation is still owed for this project and is
+recorded here so it is not forgotten.
+
+**Status.** Resolved by workaround; venv recreation OPEN (housekeeping).
+
+## Issue 11: Redis has no private endpoint
+
+**Symptom.** Design finding during Step 5, not an outage: redis-smartlead
+has no private endpoint and its public network access is Enabled. The
+app reaches it at redis-smartlead.eastus2.redis.azure.net:10000 over
+TLS with the cluster access key.
+
+**Detection.** Design review before wiring the cache: az resource
+show on the cluster (publicNetworkAccess Enabled) and an empty
+private-endpoint list for the resource group.
+
+**Troubleshooting.** Proved the public path works end to end before
+depending on it: a diagnostic container in snet-diag running the real
+app image connected over TLS and completed PING and a set/get round
+trip (script: day12-redis-probe.py).
+
+**Root cause.** The cluster was created by CLI on 2026-12-04 with
+defaults (cache.tf); no private endpoint was ever configured.
+
+**Resolution.** Accepted for Day 12's scope: TLS plus the access key,
+with the key held in Key Vault and delivered to the app as a secret
+reference, the same pattern as the database URL.
+
+**Prevention.** None claimed. The production hardening is a private
+endpoint plus a private DNS zone for the Redis hostname; it stays
+open below.
+
+**Status.** Accepted for Day 12; private endpoint OPEN as hardening.
+
+## Issue 12: The ACR build warns about pip as root; the app runs as root
+
+**Symptom.** The ACR build printed pip's root-user warning (and a pip
+upgrade notice).
+
+**Detection.** Build output review during the Step 5 deployment.
+
+**Troubleshooting.** Traced the warning to the image build, where pip
+installs requirements as root inside the throwaway build container.
+
+**Root cause.** The python:3.12-slim base runs as root and the
+Dockerfile has no USER instruction, so both the build and the running
+app operate as root.
+
+**Resolution.** The warning itself needs none: inside a build
+container there is no system package manager to conflict with, and
+every SmartLead image has been built this way. Assessed 2026-12-07:
+no impact on the Step 5 build or deployment.
+
+**Prevention.** The real item is the runtime: add a non-root USER to
+the Dockerfile. That is the non-root hardening first noted on Day 11
+and it is still not done.
+
+**Status.** Warning closed as harmless; non-root image hardening OPEN.
+
+## Issue 13: The cache keycheck could not have worked as designed
+
+**Symptom.** day12-redis-keycheck.py, run twice on 2026-12-07. First
+run: the diagnostic container sat in Waiting through all 24 polls
+(six minutes), the script then crashed fetching logs from the
+not-ready group (ContainerGroupDeploymentNotReady) and exited
+without deleting it. Second run: the container started after about
+five minutes in Waiting and completed with exit code 0, but read
+leads:all exists: 0, ttl: -2.
+
+**Detection.** Derek's terminal output from the first run, plus
+Muse's parallel run and log for comparison.
+
+**Troubleshooting.** Compared the two runs line by line. The second
+run's timeline was the tell: the populating GET happened before the
+container group was created, and the container then spent about five
+minutes in Waiting before it could read the key. Five minutes
+against a 60-second TTL means the key had expired on schedule long
+before the read. The first run's crash was separate: the logs call
+assumed the group was ready, and the exception skipped the cleanup
+step entirely.
+
+**Root cause.** Two stacked flaws. Method: the check observed a
+60-second-lived key from a separate process whose own start latency
+that day was roughly five minutes, an order of magnitude longer than
+the thing being observed. Robustness: the script treated a
+not-ready group as fatal and let the crash bypass its own cleanup.
+
+**Resolution.** Replaced the checker with day12-step5-verify.py,
+which runs the entire proof inside one container run, back to back:
+clear the key, GET the leads, assert the key exists, POST a lead,
+assert the key is gone (invalidation), GET again and assert the new
+lead is visible. The new script polls for up to ten minutes, retries
+the log fetch, and deletes its group on every path.
+
+**Prevention.** Verification design rule, recorded for future
+diagnostics: the observer's latency must be well below the lifetime
+of the thing observed; when it cannot be, move the whole sequence
+into a single process. Diagnostic scripts must tolerate not-ready
+states and must always clean up after themselves.
+
+**Status.** Resolved (checker replaced; the end-to-end result is
+recorded in the day-12 notes).

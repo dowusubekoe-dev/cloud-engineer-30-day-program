@@ -515,7 +515,36 @@ repo.
 database connection pool is too small?" (Requests queue on the pool,
 latency climbs, then timeouts; I will see it on Day 14.)
 
-**Status:** Not started.
+**Status:** Complete 2026-12-07 (built 2026-12-03/04, closed
+2026-12-07). PostgreSQL Flexible Server psql-smartlead (Standard_B2s;
+the B1ms SKU was refused in eastus2) in snet-data and Azure Managed
+Redis redis-smartlead are live. The Alembic migration is at head
+c0d1c10f1a86, the app runs on PostgreSQL on revision
+ca-smartlead--0000003, and the migration output is filed at
+terraform/day12-migration-output.txt in smartlead-on-azure. The road
+there was the week's deepest troubleshooting: three faults stacked
+behind one symptom (a Key Vault secret that was never a URL, an
+Alembic configparser bug on the percent-encoded password, and a
+password mismatch), plus a migration job serving its creation-time
+secret. All thirteen Day 12 issues are written up in
+day-12-postgresql-redis/issues-log.md. Pool settings are explicit in
+app/database.py (sync engine: pool_size=10, max_overflow=5,
+pool_timeout=30, pool_recycle=1800, pool_pre_ping=True; the guide's
+async sketch adapted to the app's sync engine). Redis cache-aside on
+GET /api/v1/leads is proven end to end (populate on miss, 60-second
+TTL, invalidate on POST, fresh read after a write; proof output at
+terraform/day12-step5-verify-output.txt). Latency for
+GET /api/v1/leads measured from WSL: before 0.203-0.326s (median
+about 0.28s), after 0.168-0.224s (median about 0.19s); over the
+public internet the network dominates single requests, so the
+cache's real test is the Day 14 load test. Week rule: PostgreSQL
+and Redis stay standing past today because the Day 13 pipeline work
+and the Day 14 load test build directly on them, and the spend sits
+inside the monthly guard budget watch. A watcher (smartlead-watch)
+now checks the stack every five minutes and drafts issue entries
+automatically. Still open: my drill recording; the non-root image
+hardening (issues log #12); a private endpoint for Redis (#11); a
+log destination for the environment (Day 12 follow-on).
 
 ---
 

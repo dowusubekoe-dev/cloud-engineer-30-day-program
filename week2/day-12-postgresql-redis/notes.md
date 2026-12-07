@@ -62,3 +62,46 @@ PostgreSQL and Redis are paid resources kept standing past the day
 because Day 12's checkpoint work (migration proof, pool settings,
 cache-aside) runs across several days; that is the recorded reason
 under the week rule.
+
+## Completion, 2026-12-07 (afternoon): Steps 4 and 5 deployed and proven
+
+The pool settings and the Redis cache went live together in one
+deployment: a fresh ACR build, then a Terraform apply that changed
+only the container app (Plan: 0 to add, 1 to change, 0 to destroy)
+and rolled revision ca-smartlead--0000003, Healthy on 100% of
+traffic. The plan was clean because the migration job's
+workload_profile_name drift (issues log #8) was folded into
+ignore_changes first.
+
+Step 5 build: the Redis connection string sits in Key Vault as
+redis-url and reaches the app as a secret reference, the same
+pattern as database-url. app/cache.py is fail-open (an unreachable
+Redis changes nothing; PostgreSQL serves), GET /leads is
+cache-aside with a 60-second TTL, and POST /leads invalidates the
+key. Reachability was proven before the wiring existed
+(day12-redis-probe.py: PING True, set/get round trip from inside
+the VNet). Tests: 13 passed, after fixing the local venv (issues
+log #9, #10).
+
+Cache proof, end to end in one run (day12-step5-verify.py; output
+filed at smartlead-on-azure/terraform/day12-step5-verify-output.txt):
+key cleared, GET returned the leads and populated the key (exists 1,
+TTL 60), a POST deleted the key (invalidation), and the next GET
+showed the just-created lead. Latency for GET /api/v1/leads from
+WSL, five runs each: before the cache 0.279, 0.326, 0.300, 0.255,
+0.203 (median about 0.28s); after 0.195, 0.173, 0.168, 0.187, 0.224
+(median about 0.19s). Over the public internet the network dominates
+single requests; the cache earns its keep under load, which is the
+Day 14 test.
+
+Detection changed today as well: smartlead-watch now checks this
+stack every five minutes (health, leads API, revision health, job
+executions, PostgreSQL and Redis state) plus a daily true drift
+plan, and drafts issue entries automatically. Its first drift run
+caught issue #8 before any human looked.
+
+Close-out: both test leads (the migration proof lead and the cache
+verification lead) were deleted from PostgreSQL, leaving the table
+empty of test data, and the diagnostic subnet snet-diag was
+deleted, returning the VNet to its designed three subnets. Day 12
+is complete; the drill recording remains mine to do.
