@@ -553,6 +553,19 @@ log destination for the environment (Day 12 follow-on).
 **Goal:** the Veolia pipeline pattern, Azure target; scaling set by
 evidence, not defaults.
 
+**First, the Day 12 addendum (decided 2026-12-07): close the Redis
+gap.** redis-smartlead still sits on its public endpoint while the
+Day 9 architecture puts data services private. Before any pipeline
+work: add a private endpoint for Redis in snet-endpoints with its
+private DNS zone and VNet link (Terraform; the app's hostname does
+not change), verify the private path end to end, then disable
+public network access on the cluster, and re-run the Step 5
+verifier with public access off as the proof. Check the private
+endpoint's standing cost against the guard budget first. The order
+matters: the private path is proven before the public one closes.
+The cache fails open throughout, so the API is never at risk during
+the change. This closes the Day 12 issues log #11.
+
 `.github/workflows/deploy.yml`:
 
 ```yaml
