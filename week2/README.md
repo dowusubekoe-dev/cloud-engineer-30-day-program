@@ -564,7 +564,14 @@ verifier with public access off as the proof. Check the private
 endpoint's standing cost against the guard budget first. The order
 matters: the private path is proven before the public one closes.
 The cache fails open throughout, so the API is never at risk during
-the change. This closes the Day 12 issues log #11.
+the change. This closes the Day 12 issues log #11. **Completed
+2026-12-08:** endpoint live at 10.30.4.4, public access Disabled,
+and the full Step 5 sequence re-verified with public access off
+(terraform/day13-redis-private-verify-output.txt in
+smartlead-on-azure). The re-run caught the cluster-client finding
+(issues log #14): through the private endpoint the cluster announces
+its real topology, so the app now uses the Redis cluster client.
+Issues #15 and #16 record the day's tooling lessons.
 
 `.github/workflows/deploy.yml`:
 

@@ -259,13 +259,22 @@ defaults (cache.tf); no private endpoint was ever configured.
 
 **Resolution.** Accepted for Day 12's scope: TLS plus the access key,
 with the key held in Key Vault and delivered to the app as a secret
-reference, the same pattern as the database URL.
+reference, the same pattern as the database URL. Closed on
+2026-12-08 as the Day 13 addendum: private endpoint pe-redis-smartlead
+in snet-endpoints with the privatelink.redis.azure.net zone and VNet
+link (Terraform, redis-private-endpoint.tf), the private path proven
+from inside the VNet (resolution to 10.30.4.4, PING true), then
+public network access set to Disabled and the full Step 5 sequence
+re-verified end to end (terraform/day13-redis-private-verify-output.txt
+in smartlead-on-azure). Two findings surfaced on the way: Issues 14
+and 16.
 
-**Prevention.** None claimed. The production hardening is a private
-endpoint plus a private DNS zone for the Redis hostname; it stays
-open below.
+**Prevention.** The architecture review is now a checklist question
+for any new data service: does it sit private inside the VNet like
+PostgreSQL does? If it ships public for speed, the gap is logged the
+same day, not discovered later.
 
-**Status.** Accepted for Day 12; private endpoint OPEN as hardening.
+**Status.** Resolved 2026-12-08.
 
 ## Issue 12: The ACR build warns about pip as root; the app runs as root
 
@@ -335,3 +344,95 @@ states and must always clean up after themselves.
 
 **Status.** Resolved (checker replaced; the end-to-end result is
 recorded in the day-12 notes).
+
+## Issue 14: The private endpoint exposed Redis cluster topology and broke the plain client
+
+**Symptom.** With public access disabled, the Step 5 verifier's first
+Redis command failed: ResponseError: MOVED 8913 10.30.4.4:8500. The
+app's cache silently stopped working at the same moment; the API kept
+answering 200 from PostgreSQL because the cache fails open.
+
+**Detection.** The verifier re-run, deliberately used as the proof
+after the network change. Nothing user-visible failed; without the
+re-run this would have shipped as a silent dead cache.
+
+**Troubleshooting.** Read the redirect: slot 8913 lives on shard port
+8500 at the private endpoint address. Azure Managed Redis runs OSS
+cluster mode; over the public endpoint it presented a single entry
+point the plain client could use, but through the private endpoint
+the cluster announces its real topology and expects the client to
+follow MOVED redirects to per-shard ports (10000 entry, 8500+ shards).
+
+**Root cause.** app/cache.py and the verifier used redis-py's plain
+client, which cannot follow cluster redirects. The client choice was
+made against the public endpoint's behavior and never retested
+against the private path.
+
+**Resolution.** Switched both to redis.cluster.RedisCluster, which
+discovers and follows the topology (script: day13-cluster-client-fix.py).
+13 app tests pass; image rebuilt (ACR run ch5, digest aa282b6b);
+revision ca-smartlead--day13fix rolled; the verifier then passed all
+six steps with public access off.
+
+**Prevention.** A client library is part of the network design: when
+the path to a service changes (public to private, endpoint to
+endpoint), re-run the end-to-end verifier before calling the change
+done. PING is not proof; it is slotless and answers on any node.
+
+**Status.** Resolved 2026-12-08.
+STAR: yes
+
+## Issue 15: The private-path proof script failed twice on its own flaws
+
+**Symptom.** The first run of day13-redis-dns-check.py died at
+provisioning (MissingIpAddressPorts: a VNet container group must
+declare its ports) and the failure sat unread in a detached log for
+about four hours. The second run read the group's first state,
+Pending, as failure and exited without waiting or cleaning up; the
+container then succeeded on its own and its logs held the proof
+(resolution to 10.30.4.4, PING true).
+
+**Detection.** Read-back of the script's own log when the next step
+was requested; then the container group's state and logs checked
+directly.
+
+**Root cause.** Two authoring flaws: a required REST field omitted,
+and an early-state check written as if the first response were the
+final one. The Step 5 verifier already polls until Terminated; the
+new script did not reuse that discipline.
+
+**Resolution.** Ports added; the proof recovered from the succeeded
+container's logs; the group deleted by hand.
+
+**Prevention.** Diagnostic scripts poll to a terminal state, always
+clean up, and their logs are read before any result is reported.
+A detached script's silence is not a result.
+
+**Status.** Resolved 2026-12-08.
+
+## Issue 16: az containerapp update with an unchanged template is a silent no-op
+
+**Symptom.** After rebuilding the image under the same :latest tag,
+az containerapp update returned success JSON, but the app kept
+running the old image: the latest revision was still
+ca-smartlead--0000003, created the day before.
+
+**Detection.** Verification after the update: the revision's
+createdTime predated the rebuild. The success output alone would
+have been believed.
+
+**Root cause.** Container Apps creates a new revision only when the
+template changes. The image string was identical (:latest), so there
+was nothing to roll, and the command had no reason to say so.
+
+**Resolution.** Re-ran the update with --revision-suffix day13fix,
+which forces a new revision (ca-smartlead--day13fix, Healthy, 100%
+traffic) that pulls the current :latest, without changing the
+template Terraform manages.
+
+**Prevention.** After any deploy command, verify the revision name
+and createdTime moved. A mutable tag plus an unchanged template is
+not a deploy. (The Day 13 pipeline removes the class: it tags images
+with the commit SHA, so every deploy changes the template.)
+
+**Status.** Resolved 2026-12-08.
