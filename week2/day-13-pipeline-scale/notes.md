@@ -30,4 +30,16 @@ The deploy pipeline lives in the app repo (crewsite-smartlead) at
 - Deploy: azure/container-apps-deploy-action@v1 onto ca-smartlead.
 
 First run (commit fc73ffc): failed at login, Issue 1. Fixed and
-re-run the same evening.
+re-run the same evening. Attempt 2 and 3 then failed in the build
+step on the registry permissions anatomy recorded as Issue 2.
+Attempt 4 succeeded end to end: login, build (image tagged with
+the commit SHA), deploy. Revision ca-smartlead--0000004, Healthy,
+100% traffic, app answering 200.
+
+One standing consequence: the app now runs a SHA-tagged image
+while app.tf still names :latest, so the watcher's daily drift
+plan will report the image line. That is expected pipeline drift,
+not an accident: the pipeline owns the image from here, Terraform
+owns the infrastructure. Formalizing it (an ignore_changes on the
+image, or a variable the pipeline sets) belongs with the scale
+work, not as a midnight edit.

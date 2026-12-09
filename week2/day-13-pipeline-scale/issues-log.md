@@ -36,3 +36,44 @@ re-checking this subject before the next deploy.
 **Status.** Fix applied 2026-12-08; re-run result recorded in
 notes.md.
 STAR: yes
+
+## Issue 2: AcrPush alone cannot run a cloud build
+
+**Symptom.** Attempts 2 and 3 of the first pipeline run failed at
+the Build and push step. Attempt 2: the registry "could not be
+found" in the subscription. Attempt 3 (after Reader was added): the
+registry was found and the source packed, but the run failed with
+AuthorizationFailed on the action
+Microsoft.ContainerRegistry/registries/listBuildSourceUploadUrl/action.
+
+**Detection.** The failed runs' step logs, read in full after each
+attempt; each attempt's error named exactly the next missing piece.
+
+**Troubleshooting.** Read the AcrPush role definition itself: it
+grants only registries/pull/read and registries/push/write. It has
+no registries/read, so the CLI cannot resolve the registry (and
+Azure reports an unreadable resource as not found). It also has
+none of the ACR Tasks actions a cloud build needs: getting the
+upload URL for the build context is only the first of them
+(scheduleRun and friends follow).
+
+**Root cause.** AcrPush is designed for pushing from a local Docker
+daemon. az acr build is a control-plane operation: resolve the
+registry, upload the context, schedule a run, stream its logs.
+The role set was chosen from the role's name instead of its
+definition.
+
+**Resolution.** Scoped to the single registry resource, the
+pipeline identity now holds AcrPush, Reader, and Contributor (the
+documented requirement for ACR Tasks). Attempt 4 succeeded end to
+end: image tagged fc73ffc (the commit SHA) in ACR, revision
+ca-smartlead--0000004 Healthy at 100% traffic, app answering 200.
+
+**Prevention.** Read a role's definition before assigning it; the
+name is marketing, the actions list is the truth. A tighter custom
+role carrying exactly the build actions is the recorded refinement
+if this identity is ever hardened further; Contributor stays
+scoped to the one registry, never the resource group.
+
+**Status.** Resolved 2026-12-08.
+STAR: yes
