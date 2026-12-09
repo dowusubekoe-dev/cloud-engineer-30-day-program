@@ -77,3 +77,34 @@ scoped to the one registry, never the resource group.
 
 **Status.** Resolved 2026-12-08.
 STAR: yes
+
+## Issue 3: SmartLead CI red on every commit since Nov 26 (pre-existing, diagnosed tonight)
+
+**Symptom.** The SmartLead CI workflow failed on every commit from
+Nov 26 onward (runs #6 to #13), while the test suite passed locally
+the whole time.
+
+**Detection.** The red column in the Actions list, flagged when the
+deploy pipeline's first runs made the board worth reading closely.
+
+**Troubleshooting.** Read ci.yml: it runs pip check, ruff check,
+ruff format --check, then pytest. Reproduced each step locally:
+pip check clean, ruff check clean, pytest 13 passed, but
+ruff format --check reported 7 files would be reformatted.
+
+**Root cause.** The workflow fails at the formatting gate and never
+reaches the tests. The database persistence code that landed on
+Nov 26 was never run through ruff format, and every later commit
+inherited the same unformatted files.
+
+**Resolution.** Ran ruff format over the repo and committed the
+result (f9613c4). SmartLead CI #14 passed, the first green run
+since Nov 26; the same push also ran the new deploy pipeline
+green end to end (revision ca-smartlead--0000005).
+
+**Prevention.** Format before committing (ruff format .), the same
+way the gitleaks hook guards secrets. A red CI that stays red
+becomes wallpaper: the board only protects the project while
+someone still believes it.
+
+**Status.** Resolved 2026-12-08.
