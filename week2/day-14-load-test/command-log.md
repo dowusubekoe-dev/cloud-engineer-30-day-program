@@ -63,3 +63,11 @@
 ## Step 11: Terraform committed (2026-12-16)
 - First commit attempt blocked by the repo pre-commit fmt check (hand-typed blocks mis-indented; gitleaks passed). terraform fmt app.tf, re-staged, committed, pushed: 5583b68 on smartlead-on-azure main. Working tree clean.
 - Day 14 remaining: Scaling Write-Up v1 (Derek's own words) and the two-minute drill recording.
+
+## Step 12: Scaling Write-Up v1 (2026-12-16)
+- Filed as scaling-write-up.md in this folder; content reviewed and approved by Derek. Eight sections: the test, Run 1, the cache, the one change, Run 2, the scale rule and Run 3, the drift incident, next steps.
+- Remaining for Day 14: the two-minute drill recording.
+
+## Step 13: drill script (2026-12-16)
+- Two-minute drill script for "Walk me through how this app scales" drafted, reviewed, and approved. Filed as drill-script-day14.md in this folder; git check-ignore confirms it matches the repo's drill-script pattern and stays local.
+- Remaining for Day 14: Derek records the drill; the day-14 folder commit.
