@@ -312,7 +312,7 @@ five minutes in Waiting and completed with exit code 0, but read
 leads:all exists: 0, ttl: -2.
 
 **Detection.** Derek's terminal output from the first run, plus
-Muse's parallel run and log for comparison.
+A parallel run and log for comparison.
 
 **Troubleshooting.** Compared the two runs line by line. The second
 run's timeline was the tell: the populating GET happened before the

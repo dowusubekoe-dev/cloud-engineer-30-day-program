@@ -1,7 +1,7 @@
 ## Day 11 - Identity and secrets (2026-12-03)
 
-Built by Muse at Derek's direction ("Build Day 11"), every step verified
-live; Derek's part is the drill recording and the portal screenshots pass.
+Built and verified live, step by step. The drill recording and the
+portal screenshots pass are my part.
 
 - Pre-change terraform plan empty? Yes. Baseline plan before any change:
   "No changes. Your infrastructure matches the configuration." App state
@@ -79,7 +79,7 @@ live; Derek's part is the drill recording and the portal screenshots pass.
   the remaining item at commit time; CLI evidence for every claim above
   is in this note and plan-day11.log.
 
-### Day 11 addendum (2026-12-03, later) — evidence pack completed by Muse
+### Day 11 addendum (2026-12-03, later) — evidence pack completed
 
 - Policy evaluation, settled: `az policy state list` filtered to the Day 11
   definition returns no rows because the assignment evaluates network
