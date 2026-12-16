@@ -1,0 +1,2 @@
+# Raw k6 output: kept locally. Summaries and stage tables live in ../notes.md
+run*.json
