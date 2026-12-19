@@ -1,0 +1,49 @@
+name: week3-pipeline
+
+# Day 20: build the Day 15 image, gate it on the Day 15 scan bar
+# (zero CRITICAL findings), and publish it tagged with the commit SHA.
+# A red scan blocks the push: the deployable artifact only exists if
+# the gate passed. The cluster deploy itself is a helm install of the
+# SHA tag (Day 20 AKS proof); GitHub-hosted runners cannot reach the
+# home lab cluster, and this file does not pretend otherwise.
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build-and-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repo
+        uses: actions/checkout@v4
+
+      - name: Build the image
+        run: docker build -t dbekoe1/lab-app:${{ github.sha }} week3/docker
+
+      - name: Scan the image (gate on CRITICAL)
+        run: |
+          docker run --rm \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            aquasec/trivy:latest image \
+            --severity CRITICAL --exit-code 1 \
+            dbekoe1/lab-app:${{ github.sha }}
+
+  push:
+    needs: build-and-scan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repo
+        uses: actions/checkout@v4
+
+      - name: Build the image
+        run: docker build -t dbekoe1/lab-app:${{ github.sha }} week3/docker
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Push the SHA-tagged image
+        run: docker push dbekoe1/lab-app:${{ github.sha }}
