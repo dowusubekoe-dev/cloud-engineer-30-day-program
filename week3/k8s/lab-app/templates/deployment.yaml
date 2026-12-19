@@ -15,6 +15,12 @@ spec:
       labels:
         app: lab-app
     spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: lab-app
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
@@ -28,6 +34,11 @@ spec:
                 name: {{ .Values.secretName }}
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            capabilities:
+              drop: ["ALL"]
           readinessProbe:
             httpGet:
               path: /health

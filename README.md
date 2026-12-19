@@ -51,7 +51,7 @@ Terraform on Azure from refresh to a deployed application: the SmartLead app car
 
 ## Week 3: containers and Kubernetes on a self-built lab
 
-The SmartLead app carried onto a 3-node kubeadm cluster (VirtualBox VMs, Kubernetes v1.35.9) built and run at home: a hardened Docker image, the core Kubernetes objects, a deliberate break-and-fix troubleshooting day, and the platform layer of Helm, ingress, and autoscaling. Detail and evidence in the [Week 3 index](week3/README.md).
+The SmartLead app carried onto a 3-node kubeadm cluster (VirtualBox VMs, Kubernetes v1.35.9) built and run at home: a hardened Docker image, the core Kubernetes objects, a deliberate break-and-fix troubleshooting day, the platform layer of Helm, ingress, and autoscaling, and a security pass over the whole workload (RBAC, Pod Security, NetworkPolicy, secret rotation). Detail and evidence in the [Week 3 index](week3/README.md).
 
 | Day | Build | Status |
 |---|---|---|
@@ -59,14 +59,14 @@ The SmartLead app carried onto a 3-node kubeadm cluster (VirtualBox VMs, Kuberne
 | 16 | Kubernetes core: namespace, ConfigMap, Secret, Deployment with limits and probes, Service, on the 3-node cluster | Complete (2026-12-19), evidence in [week3/day-16-kubernetes](week3/day-16-kubernetes) |
 | 17 | Troubleshooting: three deliberate breaks (bad image tag, malformed secret value, wrong Service selector), each diagnosed from evidence and fixed | Complete (2026-12-19), evidence in [week3/day-17-troubleshooting](week3/day-17-troubleshooting) |
 | 18 | Helm, ingress, autoscaling: chart handover, ingress-nginx on NodePort, HPA scaling 2 to 5 replicas under self-generated load | Complete (2026-12-19), evidence in [week3/day-18-helm-ingress-hpa](week3/day-18-helm-ingress-hpa) |
-| 19 | Kubernetes security: RBAC, policies, secrets | Planned |
+| 19 | Kubernetes security: RBAC least privilege, Pod Security restricted, default-deny NetworkPolicy, secret rotation | Complete (2026-12-19), evidence in [week3/day-19-security](week3/day-19-security) |
 | 20 | Managed cluster + CI/CD pipeline | Planned |
 | 21 | GitOps + Week 3 review | Planned |
 
 ## The rest of the program
 
 - **Week 2** (Days 8-14): Azure and IaC, complete (table above).
-- **Week 3** (Days 15-21): Kubernetes, containers, and CI/CD on a 3-node kubeadm lab, in progress (Days 15-18 complete, table above).
+- **Week 3** (Days 15-21): Kubernetes, containers, and CI/CD on a 3-node kubeadm lab, in progress (Days 15-19 complete, table above).
 - **Week 4** (Days 22-28): the senior layer. Observability and SLOs, a timed incident simulation, system design, and support runbooks.
 - **Days 29-32**: capstone, a serverless and event-driven extension, and mock interviews.
 
@@ -75,7 +75,7 @@ The SmartLead app carried onto a 3-node kubeadm cluster (VirtualBox VMs, Kuberne
 - [guide/program-guide.md](guide/program-guide.md): the complete execution guide, Days 1-30, with screenshot galleries for the completed days. Amendments (the chaos-gaps and serverless plan updates) sit beside it in `guide/`.
 - `week1/` (Days 1-7, AWS): one folder per day, `day-01-iam` through `day-07-checkpoint`, each holding that day's scripts, notes, and `screenshots/` evidence. [week1/README.md](week1/README.md) is the Week 1 index.
 - `week2/` (Days 8-14, Azure): the [Week 2 guide](week2/README.md) tells the story day by day; the build itself lives in the separate smartlead-on-azure repo, linked from that guide.
-- `week3/` (Days 15-21, Kubernetes): one folder per day plus the working files: `week3/docker/` (the Day 15 image build and Trivy reports) and `week3/k8s/` (the Day 16 manifests, the `lab-app` Helm chart, `ingress.yaml`, `hpa.yaml`). [week3/README.md](week3/README.md) is the Week 3 index.
+- `week3/` (Days 15-21, Kubernetes): one folder per day plus the working files: `week3/docker/` (the Day 15 image build and Trivy reports) and `week3/k8s/` (the Day 16 manifests, the `lab-app` Helm chart, `ingress.yaml`, `hpa.yaml`, `rbac.yaml`, `network-policy.yaml`). [week3/README.md](week3/README.md) is the Week 3 index.
 - `week4/`: scaffolding for the coming week.
 - `setup/`: account guardrails, including the $10 monthly budget definition.
 - `archive/`: the original program PDFs and the Week 1 portrait backup, kept for reference.

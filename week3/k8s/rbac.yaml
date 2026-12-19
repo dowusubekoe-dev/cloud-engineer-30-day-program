@@ -1,0 +1,34 @@
+# Day 19: least-privilege reader identity for the lab namespace.
+# The ServiceAccount is defined here on purpose: a RoleBinding to an
+# identity that does not exist still answers can-i checks, which would
+# make the proof hollow.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: lab-reader
+  namespace: lab
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: lab-reader
+  namespace: lab
+rules:
+  - apiGroups: [""]
+    resources: ["pods", "services"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: lab-reader-binding
+  namespace: lab
+subjects:
+  - kind: ServiceAccount
+    name: lab-reader
+    namespace: lab
+roleRef:
+  kind: Role
+  name: lab-reader
+  apiGroup: rbac.authorization.k8s.io
