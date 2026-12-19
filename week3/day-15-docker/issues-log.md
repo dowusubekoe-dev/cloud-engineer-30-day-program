@@ -20,3 +20,13 @@ STAR: yes
 **Resolution.** Deleted the appended line, edited line 5 in place to `certifi==2026.10.18`, verified with grep that exactly one certifi pin remained, rebuilt clean. Rescan of the rebuilt image: CRITICAL 0.
 **Prevention.** Before adding a pin, grep the requirements file for the package. In a frozen requirements file, versions are edited in place, never appended.
 **Status.** Resolved.
+
+## Issue 3: Docker Hub push denied, namespace does not exist
+
+**Symptom.** `docker push derekowusubekoe/lab-app:1.0.0` failed with `push access denied, repository does not exist or may require authorization: server message: insufficient_scope: authorization failed`.
+**Detection.** The push output itself. Checking Docker Hub directly confirmed both the repository and the `derekowusubekoe` user return 404.
+**Troubleshooting.** The error reads like a permissions problem, so the first suspects were the login and token scope. The Hub check separated the two: no token can grant push access to a namespace that does not exist.
+**Root cause.** The image was named for a Docker Hub account that was never verified to exist. My Hub username is `dbekoe1` (account held since 2019), not `derekowusubekoe`. A push can only write into a namespace the logged-in account owns.
+**Resolution.** Retagged the image as `dbekoe1/lab-app:1.0.0` (same image, digest unchanged), logged in as dbekoe1 using a Read & Write Personal Access Token instead of the account password, set `chmod 600` on `~/.docker/config.json`, and pushed. Tag verified active on Hub at digest sha256:a41ca611b5f70bc7bb028734f21a1f3ca5c255d254b7125d3d1ceacb77a35e30.
+**Prevention.** Verify the registry namespace against the actual account before naming an image, and verify a push against the registry itself afterward. Local image state, including RepoDigests, is not proof that a push landed.
+**Status.** Resolved.

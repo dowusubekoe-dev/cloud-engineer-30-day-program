@@ -6,7 +6,7 @@ What I built:
 
 - Build context staged in `week3/docker/`: a snapshot of the app from the SmartLead repo plus its `requirements.txt`, which is a full freeze (37 pinned lines, transitive dependencies included).
 - Dockerfile in two stages on `python:3.12-slim`. The build stage installs into a prefix (`pip install --prefix=/install`); the final stage copies that prefix in, creates `appuser`, runs as that user, and defines a HEALTHCHECK against `/health`. Uvicorn serves `app.main:app` on port 8000.
-- Image: `derekowusubekoe/lab-app:1.0.0`, 415 MB, pushed to Docker Hub at digest `sha256:a41ca611b5f7`.
+- Image: `dbekoe1/lab-app:1.0.0`, 415 MB, on Docker Hub at digest `sha256:a41ca611b5f70bc7bb028734f21a1f3ca5c255d254b7125d3d1ceacb77a35e30`. The image was first tagged under a `derekowusubekoe` namespace that does not exist on Hub, so the first push was denied; my Hub username is `dbekoe1`. Issues log entry 3.
 
 What the day actually taught:
 

@@ -61,9 +61,19 @@ trivy image derekowusubekoe/lab-app:1.0.0 | tee scan-summary.txt
 Result: image a41ca611b5f7; container Up (healthy); rescan CRITICAL 0, total 214. Readable summary regenerated at scan-summary.md.
 
 ```bash
-# Publish (Docker Hub credentials entered interactively, never in this log)
-docker login
+# First publish attempt (failed)
 docker push derekowusubekoe/lab-app:1.0.0
 ```
 
-Result: pushed; registry digest derekowusubekoe/lab-app@sha256:a41ca611b5f70bc7bb028734f21a1f3ca5c255d254b7125d3d1ceacb77a35e30.
+Result: push access denied, insufficient_scope. The `derekowusubekoe` namespace does not exist on Docker Hub; the actual Hub username is `dbekoe1`. Issues log entry 3.
+
+```bash
+# Retag under the real account and publish with a token, not the account password
+docker tag derekowusubekoe/lab-app:1.0.0 dbekoe1/lab-app:1.0.0
+docker logout
+docker login -u dbekoe1   # Personal Access Token (Read & Write) pasted at the prompt, never stored in this log
+chmod 600 ~/.docker/config.json
+docker push dbekoe1/lab-app:1.0.0
+```
+
+Result: pushed; registry digest dbekoe1/lab-app@sha256:a41ca611b5f70bc7bb028734f21a1f3ca5c255d254b7125d3d1ceacb77a35e30, verified active through the Docker Hub API.
