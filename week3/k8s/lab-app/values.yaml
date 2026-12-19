@@ -1,0 +1,25 @@
+replicaCount: 2
+
+image:
+  repository: dbekoe1/lab-app
+  tag: "1.0.0"
+  pullPolicy: IfNotPresent
+
+service:
+  port: 80
+  targetPort: 8000
+
+resources:
+  requests:
+    cpu: "100m"
+    memory: "128Mi"
+  limits:
+    cpu: "500m"
+    memory: "512Mi"
+
+config:
+  APP_ENV: "kubernetes-lab"
+  LOG_LEVEL: "info"
+
+configMapName: lab-app-config
+secretName: lab-app-secret
