@@ -60,13 +60,13 @@ The SmartLead app carried onto a 3-node kubeadm cluster (VirtualBox VMs, Kuberne
 | 17 | Troubleshooting: three deliberate breaks (bad image tag, malformed secret value, wrong Service selector), each diagnosed from evidence and fixed | Complete (2026-12-19), evidence in [week3/day-17-troubleshooting](week3/day-17-troubleshooting) |
 | 18 | Helm, ingress, autoscaling: chart handover, ingress-nginx on NodePort, HPA scaling 2 to 5 replicas under self-generated load | Complete (2026-12-19), evidence in [week3/day-18-helm-ingress-hpa](week3/day-18-helm-ingress-hpa) |
 | 19 | Kubernetes security: RBAC least privilege, Pod Security restricted, default-deny NetworkPolicy, secret rotation | Complete (2026-12-19), evidence in [week3/day-19-security](week3/day-19-security) |
-| 20 | Managed cluster + CI/CD pipeline | Planned |
+| 20 | Managed cluster + CI/CD pipeline: gated CI (build, Trivy CRITICAL scan, SHA-tagged push, red-run proof), AKS deploy of the exact gated artifact, verified teardown | Complete (2026-12-20), evidence in [week3/day-20-managed-cluster-cicd](week3/day-20-managed-cluster-cicd) |
 | 21 | GitOps + Week 3 review | Planned |
 
 ## The rest of the program
 
 - **Week 2** (Days 8-14): Azure and IaC, complete (table above).
-- **Week 3** (Days 15-21): Kubernetes, containers, and CI/CD on a 3-node kubeadm lab, in progress (Days 15-19 complete, table above).
+- **Week 3** (Days 15-21): Kubernetes, containers, and CI/CD on a 3-node kubeadm lab, in progress (Days 15-20 complete, table above).
 - **Week 4** (Days 22-28): the senior layer. Observability and SLOs, a timed incident simulation, system design, and support runbooks.
 - **Days 29-32**: capstone, a serverless and event-driven extension, and mock interviews.
 
