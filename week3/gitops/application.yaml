@@ -1,0 +1,26 @@
+# Day 21: GitOps. Argo CD reconciles the lab-app chart from this repo.
+# Scope note: this Application manages only the chart's objects
+# (Deployment, Service, ConfigMap). The HPA, Ingress, RBAC,
+# NetworkPolicy, and the Secret live outside the chart and stay
+# outside GitOps; the notes say so plainly.
+# selfHeal is deliberately off: the HPA also writes the Deployment's
+# replica count, and two controllers reverting each other would be a
+# loop, not a lesson. Drift is observed and recorded instead.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: lab-app
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/dowusubekoe-dev/cloud-engineer-30-day-program
+    targetRevision: HEAD
+    path: week3/k8s/lab-app
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: lab
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: false

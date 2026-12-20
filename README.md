@@ -51,7 +51,7 @@ Terraform on Azure from refresh to a deployed application: the SmartLead app car
 
 ## Week 3: containers and Kubernetes on a self-built lab
 
-The SmartLead app carried onto a 3-node kubeadm cluster (VirtualBox VMs, Kubernetes v1.35.9) built and run at home: a hardened Docker image, the core Kubernetes objects, a deliberate break-and-fix troubleshooting day, the platform layer of Helm, ingress, and autoscaling, and a security pass over the whole workload (RBAC, Pod Security, NetworkPolicy, secret rotation). Detail and evidence in the [Week 3 index](week3/README.md).
+The SmartLead app carried onto a 3-node kubeadm cluster (VirtualBox VMs, Kubernetes v1.35.9) built and run at home: a hardened Docker image, the core Kubernetes objects, a deliberate break-and-fix troubleshooting day, the platform layer of Helm, ingress, and autoscaling, a security pass over the whole workload (RBAC, Pod Security, NetworkPolicy, secret rotation), and a GitOps handover that put Argo CD in charge of the workload's desired state. Detail and evidence in the [Week 3 index](week3/README.md).
 
 | Day | Build | Status |
 |---|---|---|
@@ -61,12 +61,12 @@ The SmartLead app carried onto a 3-node kubeadm cluster (VirtualBox VMs, Kuberne
 | 18 | Helm, ingress, autoscaling: chart handover, ingress-nginx on NodePort, HPA scaling 2 to 5 replicas under self-generated load | Complete (2026-12-19), evidence in [week3/day-18-helm-ingress-hpa](week3/day-18-helm-ingress-hpa) |
 | 19 | Kubernetes security: RBAC least privilege, Pod Security restricted, default-deny NetworkPolicy, secret rotation | Complete (2026-12-19), evidence in [week3/day-19-security](week3/day-19-security) |
 | 20 | Managed cluster + CI/CD pipeline: gated CI (build, Trivy CRITICAL scan, SHA-tagged push, red-run proof), AKS deploy of the exact gated artifact, verified teardown | Complete (2026-12-20), evidence in [week3/day-20-managed-cluster-cicd](week3/day-20-managed-cluster-cicd) |
-| 21 | GitOps + Week 3 review | Planned |
+| 21 | GitOps with Argo CD: the chart handed over to Argo (commit-only deploy proven, HPA drift reported not fought), timed Day 17 re-run, Week 3 review | Complete (2026-12-20), evidence in [week3/day-21-gitops](week3/day-21-gitops) |
 
 ## The rest of the program
 
 - **Week 2** (Days 8-14): Azure and IaC, complete (table above).
-- **Week 3** (Days 15-21): Kubernetes, containers, and CI/CD on a 3-node kubeadm lab, in progress (Days 15-20 complete, table above).
+- **Week 3** (Days 15-21): Kubernetes, containers, and CI/CD on a 3-node kubeadm lab, complete (Days 15-21, table above).
 - **Week 4** (Days 22-28): the senior layer. Observability and SLOs, a timed incident simulation, system design, and support runbooks.
 - **Days 29-32**: capstone, a serverless and event-driven extension, and mock interviews.
 

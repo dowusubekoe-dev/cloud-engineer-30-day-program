@@ -9,8 +9,7 @@ The platform is a 3-node kubeadm cluster built at home: three VirtualBox VMs
 Calico networking, run from WSL through Vagrant. The workload is the SmartLead
 app from Week 2, carried through the full container story: packaged as a
 hardened image, deployed with the core objects, deliberately broken and
-diagnosed, then placed under Helm, ingress, and autoscaling. Days 15-20
-completed 2026-12-19 to 20.
+diagnosed, then placed under Helm, ingress, and autoscaling. Days 15-21 completed 2026-12-19 to 20.
 
 | Day | Build | Evidence |
 |---|---|---|
@@ -20,10 +19,10 @@ completed 2026-12-19 to 20.
 | 18 | Helm chart handover (values-driven upgrades across recorded revisions), ingress-nginx on NodePort 31746 with an external curl proof, HPA at 60% CPU scaling 2 to 5 replicas under busybox load | [day-18-helm-ingress-hpa](day-18-helm-ingress-hpa), chart and objects in [k8s](k8s) |
 | 19 | Kubernetes security: least-privilege RBAC with a real service account (can-i proof yes/no/no), Pod Security taken from baseline to restricted with the chart fixed first, default-deny NetworkPolicy with a single ingress allow, secret rotated and verified by byte count | [day-19-security](day-19-security), manifests in [k8s](k8s) |
 | 20 | Managed cluster + CI/CD pipeline: GitHub Actions builds the image, a Trivy gate on CRITICAL blocks the push on failure (proven by a deliberate red run), the SHA-tagged artifact deploys to a one-node AKS cluster, torn down and verified gone | [day-20-managed-cluster-cicd](day-20-managed-cluster-cicd), pipeline in [pipeline](pipeline) |
-| 21 | GitOps + Week 3 review | Planned |
+| 21 | GitOps with Argo CD: Argo installed on the lab cluster, the chart handed over (automated sync, prune on, selfHeal off by design); a commit-only replica change deployed with no kubectl or helm command, the HPA pulled it back, and Argo reported the drift instead of fighting; timed re-run of the Day 17 image-tag break; Container Apps vs AKS vs ECS comparison note | [day-21-gitops](day-21-gitops), Application manifest in [gitops](gitops) |
 
-Two working folders hold the week's artifacts: [docker](docker) has the Day 15
+The week's working folders: [docker](docker) has the Day 15
 Dockerfile, the app snapshot it builds, and both Trivy scan summaries;
 [k8s](k8s) has the Day 16 manifests, the `lab-app` Helm chart, `ingress.yaml`,
-`hpa.yaml`, `rbac.yaml`, and `network-policy.yaml`. The cluster's one Secret exists only in the cluster, by
+`hpa.yaml`, `rbac.yaml`, and `network-policy.yaml`; [gitops](gitops) has the Argo CD Application manifest that manages the chart from Day 21 on. The cluster's one Secret exists only in the cluster, by
 design; nothing secret-shaped is in this repo.
