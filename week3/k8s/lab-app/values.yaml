@@ -2,7 +2,7 @@ replicaCount: 2
 
 image:
   repository: dbekoe1/lab-app
-  tag: "b435d4825b846d3261b40dee874bd942033e2881"
+  tag: "755c1e437aa3f9993a41e8c9ee9db05e9662867e"
   pullPolicy: IfNotPresent
 
 service:
