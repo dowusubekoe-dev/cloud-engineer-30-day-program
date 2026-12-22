@@ -6,6 +6,9 @@ import time
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
 
+from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
+from starlette.responses import Response
+
 from app.leads import router as leads_router
 
 # Create the main FastAPI application instance.
@@ -26,6 +29,18 @@ if not request_logger.handlers:
     request_logger.setLevel(logging.INFO)
     request_logger.propagate = False
 
+# Prometheus metrics (Day 22), recorded by the same middleware that
+# writes the JSON log line, so logs and metrics never disagree.
+REQUEST_COUNT = Counter(
+    "http_requests_total",
+    "Total application requests",
+    ["method", "path", "status"],
+)
+REQUEST_LATENCY = Histogram(
+    "http_request_duration_seconds",
+    "Application request latency in seconds",
+    ["method", "path"],
+)
 
 class JsonRequestLogMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next):
@@ -44,6 +59,15 @@ class JsonRequestLogMiddleware(BaseHTTPMiddleware):
                 }
             )
         )
+        REQUEST_COUNT.labels(
+            method=request.method,
+            path=request.url.path,
+            status=str(response.status_code),
+        ).inc()
+        REQUEST_LATENCY.labels(
+            method=request.method,
+            path=request.url.path,
+        ).observe(ms / 1000)
         return response
 
 
@@ -65,3 +89,8 @@ def health_check():
         "service": "crewsite-smartlead",
         "version": "0.1.0",
     }
+
+@app.get("/metrics")
+def metrics():
+    """Expose Prometheus metrics."""
+    return Response(generate_latest(), media_type=CONTENT_TYPE_LATEST)
