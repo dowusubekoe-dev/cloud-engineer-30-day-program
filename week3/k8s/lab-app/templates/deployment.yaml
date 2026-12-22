@@ -39,6 +39,12 @@ spec:
             runAsNonRoot: true
             capabilities:
               drop: ["ALL"]
+          startupProbe:
+            httpGet:
+              path: /health
+            port: {{ .Values.service.targetPort }}
+          periodSeconds: 10
+          failureThreshold: 30
           readinessProbe:
             httpGet:
               path: /health
@@ -51,3 +57,4 @@ spec:
               port: {{ .Values.service.targetPort }}
             initialDelaySeconds: 15
             periodSeconds: 20
+            timeoutSeconds: 5
