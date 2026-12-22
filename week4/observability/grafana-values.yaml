@@ -1,0 +1,26 @@
+# Day 22 lab Grafana: no persistence (no storage classes in the lab),
+# so dashboards must live as code in the repo, not only in Grafana.
+persistence:
+  enabled: false
+resources:
+  requests:
+    cpu: 50m
+    memory: 128Mi
+  limits:
+    cpu: 300m
+    memory: 384Mi
+service:
+  type: ClusterIP
+datasources:
+  datasources.yaml:
+    apiVersion: 1
+    datasources:
+      - name: Prometheus
+        type: prometheus
+        access: proxy
+        # Release name "prometheus" in namespace "monitoring" gives
+        # service prometheus-server. Verify with kubectl get svc
+        # after install before trusting this URL.
+        url: http://prometheus-server.monitoring.svc.cluster.local
+        isDefault: true
+        editable: true

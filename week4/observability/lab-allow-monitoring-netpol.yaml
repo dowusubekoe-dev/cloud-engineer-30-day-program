@@ -1,0 +1,26 @@
+# Day 19 left namespace lab with default-deny ingress plus an allow
+# only from ingress-nginx to port 8000. Prometheus in namespace
+# monitoring scraping pod IPs directly will be blocked by that policy.
+# This adds one narrow allow: monitoring namespace -> lab pods, port 8000.
+# Apply only after checking the existing policies:
+#   kubectl -n lab get networkpolicy
+#   kubectl get ns monitoring --show-labels
+# The namespaceSelector below matches the automatic
+# kubernetes.io/metadata.name label every namespace carries.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-monitoring-scrape
+  namespace: lab
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: monitoring
+      ports:
+        - protocol: TCP
+          port: 8000

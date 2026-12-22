@@ -1,0 +1,88 @@
+# Day 22 lab Prometheus: trimmed for 1 CPU / ~1 GB workers, no storage classes.
+# Standalone prometheus chart, NOT kube-prometheus-stack: no operator,
+# no node-exporter DaemonSet, no kube-state-metrics. App metrics only.
+alertmanager:
+  enabled: true
+  persistence:
+    enabled: false
+  resources:
+    requests:
+      cpu: 25m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 256Mi
+kube-state-metrics:
+  enabled: false
+prometheus-node-exporter:
+  enabled: false
+prometheus-pushgateway:
+  enabled: false
+server:
+  retention: 2d
+  persistentVolume:
+    enabled: false
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+# Turn off the chart's default cluster scrape jobs; one app job only.
+scrapeConfigs:
+  kubernetes-api-servers:
+    enabled: false
+  kubernetes-nodes:
+    enabled: false
+  kubernetes-nodes-cadvisor:
+    enabled: false
+  kubernetes-service-endpoints:
+    enabled: false
+  kubernetes-service-endpoints-slow:
+    enabled: false
+  prometheus-pushgateway:
+    enabled: false
+  kubernetes-services:
+    enabled: false
+  kubernetes-pods-slow:
+    enabled: false
+  # kubernetes-pods stays enabled: it discovers pods carrying
+  # prometheus.io/scrape annotations. See README step 3 for the
+  # annotation patch, or use the static job below instead.
+serverFiles:
+  alerting_rules.yml:
+    groups:
+      - name: lab-app
+        rules:
+          - alert: LabAppHighErrorRate
+            expr: |
+              (
+                sum(rate(http_requests_total{path!~"/health|/metrics",status=~"5.."}[10m]))
+                /
+                sum(rate(http_requests_total{path!~"/health|/metrics"}[10m]))
+              ) > 0.05
+              and
+              sum(increase(http_requests_total{path!~"/health|/metrics"}[10m])) >= 20
+            for: 2m
+            labels:
+              severity: warning
+            annotations:
+              summary: "lab-app 5xx rate above 5% over 10m (min 20 requests)"
+          - alert: LabAppHighP95Latency
+            expr: |
+              histogram_quantile(0.95,
+                sum by (le) (rate(http_request_duration_seconds_bucket{path!~"/health|/metrics"}[10m]))
+              ) > 0.5
+            for: 10m
+            labels:
+              severity: warning
+            annotations:
+              summary: "lab-app p95 latency above 500ms for 10m"
+          - alert: LabAppMetricsMissing
+            expr: absent(http_requests_total)
+            for: 5m
+            labels:
+              severity: warning
+            annotations:
+              summary: "No http_requests_total series: scrape or app metrics down"

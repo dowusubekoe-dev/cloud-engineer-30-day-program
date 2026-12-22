@@ -63,11 +63,19 @@ The SmartLead app carried onto a 3-node kubeadm cluster (VirtualBox VMs, Kuberne
 | 20 | Managed cluster + CI/CD pipeline: gated CI (build, Trivy CRITICAL scan, SHA-tagged push, red-run proof), AKS deploy of the exact gated artifact, verified teardown | Complete (2026-12-20), evidence in [week3/day-20-managed-cluster-cicd](week3/day-20-managed-cluster-cicd) |
 | 21 | GitOps with Argo CD: the chart handed over to Argo (commit-only deploy proven, HPA drift reported not fought), timed Day 17 re-run, Week 3 review | Complete (2026-12-20), evidence in [week3/day-21-gitops](week3/day-21-gitops) |
 
+## Week 4: the senior layer
+
+Observability first: the SmartLead app gained structured JSON request logging and a Prometheus metrics endpoint, the lab gained a trimmed Prometheus and Grafana install with the scrape path fenced by NetworkPolicy, dashboards kept as code, and an alert rule proven firing, received, and resolved through a real notification receiver. The same session resized both workers to 2 vCPU / 2048 MB after a starved node probe-killed Argo CD's repo-server for an hour. Detail and evidence in the [Week 4 index](week4/README.md).
+
+| Day | Build | Status |
+|---|---|---|
+| 22 | Observability and SLOs: JSON logging, /metrics, Prometheus and Grafana, dashboards as code, three alert rules, ntfy receiver proof, worker resize | Complete (2026-12-22), evidence in [week4/day-22-observability](week4/day-22-observability) |
+
 ## The rest of the program
 
 - **Week 2** (Days 8-14): Azure and IaC, complete (table above).
 - **Week 3** (Days 15-21): Kubernetes, containers, and CI/CD on a 3-node kubeadm lab, complete (Days 15-21, table above).
-- **Week 4** (Days 22-28): the senior layer. Observability and SLOs, a timed incident simulation, system design, and support runbooks.
+- **Week 4** (Days 22-28): the senior layer. Observability and SLOs, a timed incident simulation, system design, and support runbooks. Day 22 (observability and SLOs) is complete; the remaining days are in progress.
 - **Days 29-32**: capstone, a serverless and event-driven extension, and mock interviews.
 
 ## Repository layout
@@ -76,7 +84,7 @@ The SmartLead app carried onto a 3-node kubeadm cluster (VirtualBox VMs, Kuberne
 - `week1/` (Days 1-7, AWS): one folder per day, `day-01-iam` through `day-07-checkpoint`, each holding that day's scripts, notes, and `screenshots/` evidence. [week1/README.md](week1/README.md) is the Week 1 index.
 - `week2/` (Days 8-14, Azure): the [Week 2 guide](week2/README.md) tells the story day by day; the build itself lives in the separate smartlead-on-azure repo, linked from that guide.
 - `week3/` (Days 15-21, Kubernetes): one folder per day plus the working files: `week3/docker/` (the Day 15 image build and Trivy reports) and `week3/k8s/` (the Day 16 manifests, the `lab-app` Helm chart, `ingress.yaml`, `hpa.yaml`, `rbac.yaml`, `network-policy.yaml`). [week3/README.md](week3/README.md) is the Week 3 index.
-- `week4/`: scaffolding for the coming week.
+- `week4/` (Days 22-28): the monitoring pack as applied in `week4/observability/`, plus one folder per day. [week4/README.md](week4/README.md) is the Week 4 index.
 - `setup/`: account guardrails, including the $10 monthly budget definition.
 - `archive/`: the original program PDFs and the Week 1 portrait backup, kept for reference.
 
