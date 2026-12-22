@@ -12,6 +12,9 @@ spec:
       app: lab-app
   template:
     metadata:
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8000"
       labels:
         app: lab-app
     spec:
