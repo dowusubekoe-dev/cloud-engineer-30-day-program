@@ -43,9 +43,7 @@ REQUEST_LATENCY = Histogram(
 )
 
 class JsonRequestLogMiddleware(BaseHTTPMiddleware):
-    async def dispatch(self, request: Request, call_next):
-        start = time.perf_counter()
-        response = await call_next(request)
+    def _record(self, request: Request, status: int, start: float) -> None:
         ms = round((time.perf_counter() - start) * 1000, 2)
         request_logger.info(
             json.dumps(
@@ -54,7 +52,7 @@ class JsonRequestLogMiddleware(BaseHTTPMiddleware):
                     "msg": "request",
                     "method": request.method,
                     "path": request.url.path,
-                    "status": response.status_code,
+                    "status": status,
                     "ms": ms,
                 }
             )
@@ -62,14 +60,26 @@ class JsonRequestLogMiddleware(BaseHTTPMiddleware):
         REQUEST_COUNT.labels(
             method=request.method,
             path=request.url.path,
-            status=str(response.status_code),
+            status=str(status),
         ).inc()
         REQUEST_LATENCY.labels(
             method=request.method,
             path=request.url.path,
         ).observe(ms / 1000)
-        return response
 
+    async def dispatch(self, request: Request, call_next):
+        start = time.perf_counter()
+        try:
+            response = await call_next(request)
+        except Exception:
+            # Unhandled route errors bypass the normal return path on
+            # their way to Starlette's ServerErrorMiddleware. Record
+            # them here as 500s, then re-raise so the client-visible
+            # behavior is unchanged. (Day 23: closes Day 22 issue 7.)
+            self._record(request, 500, start)
+            raise
+        self._record(request, response.status_code, start)
+        return response
 
 app.add_middleware(JsonRequestLogMiddleware)
 
